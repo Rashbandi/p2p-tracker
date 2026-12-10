@@ -285,11 +285,11 @@ export function Calculator() {
                   </p>
                   <div className="flex items-center gap-1.5">
                     {stratFetching && (
-                      <span className="text-[10px] text-indigo-400 animate-pulse">actualizando…</span>
+                      <span className="text-xs text-indigo-400 animate-pulse">actualizando…</span>
                     )}
                     {/* Filtro activo con datos reales */}
                     {usingFilteredRates && !stratFetching && (
-                      <span className="flex items-center gap-1 text-[10px] text-indigo-400">
+                      <span className="flex items-center gap-1 text-xs text-indigo-400">
                         <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
                         {VES_PAY_METHODS[stratPayIdx].label}
                         {stratCap > 0 && <> · {fmtVES(stratCap)}</>}
@@ -297,14 +297,14 @@ export function Calculator() {
                     )}
                     {/* Filtro sin resultados → fallback a mercado general */}
                     {stratRate && !stratHasData && !stratFetching && (
-                      <span className="flex items-center gap-1 text-[10px] text-amber-400" title="Este método no devolvió anuncios en Binance — mostrando mercado general">
+                      <span className="flex items-center gap-1 text-xs text-amber-400" title="Este método no devolvió anuncios en Binance — mostrando mercado general">
                         <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
                         Sin resultados · En vivo
                       </span>
                     )}
                     {/* Sin fetch aún → mercado general */}
                     {!stratRate && !stratFetching && (
-                      <span className="flex items-center gap-1 text-[10px] text-green-500">
+                      <span className="flex items-center gap-1 text-xs text-green-500">
                         <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
                         En vivo
                       </span>
@@ -316,7 +316,7 @@ export function Calculator() {
                   {/* Columna COMPRA */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1 px-2 py-1.5 bg-blue-500/10 border border-blue-500/20 rounded-t-xl">
-                      <span className="text-[10px] font-bold text-blue-400">📥 TU COMPRA</span>
+                      <span className="text-xs font-bold text-blue-400">📥 TU COMPRA</span>
                     </div>
                     <div className="border border-t-0 border-blue-500/15 rounded-b-xl overflow-hidden divide-y divide-gray-800/60">
                       {Array.from({ length: N }, (_, i) => {
@@ -329,7 +329,7 @@ export function Calculator() {
                             className={['w-full flex items-center gap-2 px-2.5 py-2 text-left transition-all',
                               isSel ? 'bg-blue-500/12' : 'hover:bg-gray-800/40',
                             ].join(' ')}>
-                            <span className={['w-5 h-5 shrink-0 rounded-full flex items-center justify-center text-[10px] font-bold border transition-all',
+                            <span className={['w-5 h-5 shrink-0 rounded-full flex items-center justify-center text-xs font-bold border transition-all',
                               isSel
                                 ? 'bg-blue-500 border-blue-400 text-white'
                                 : 'border-gray-700 text-gray-600',
@@ -338,26 +338,26 @@ export function Calculator() {
                               <p className={['text-xs font-mono font-bold', isSel ? 'text-blue-300' : 'text-gray-300'].join(' ')}>
                                 {compP ? fmtVES(compP) : '—'}
                               </p>
-                              <p className="text-[9px] text-gray-700 truncate">{sellR?.merchant ?? '—'}</p>
+                              <p className="text-xs text-gray-700 truncate">{sellR?.merchant ?? '—'}</p>
                             </div>
                           </button>
                         )
                       })}
                     </div>
-                    <p className="text-[9px] text-gray-700 mt-1 px-1">ref: precio vendedor +1 VES</p>
+                    <p className="text-xs text-gray-700 mt-1 px-1">ref: precio vendedor +1 VES</p>
                   </div>
 
                   {/* Divisor */}
                   <div className="flex flex-col items-center justify-center pt-8 pb-4 gap-1">
                     <div className="w-px flex-1 bg-gray-700/50" />
-                    <span className="text-gray-700 text-[10px] font-bold rotate-90">↔</span>
+                    <span className="text-gray-700 text-xs font-bold rotate-90">↔</span>
                     <div className="w-px flex-1 bg-gray-700/50" />
                   </div>
 
                   {/* Columna VENTA */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-end gap-1 px-2 py-1.5 bg-green-500/10 border border-green-500/20 rounded-t-xl">
-                      <span className="text-[10px] font-bold text-green-400">TU VENTA 📤</span>
+                      <span className="text-xs font-bold text-green-400">TU VENTA 📤</span>
                     </div>
                     <div className="border border-t-0 border-green-500/15 rounded-b-xl overflow-hidden divide-y divide-gray-800/60">
                       {Array.from({ length: N }, (_, i) => {
@@ -374,9 +374,9 @@ export function Calculator() {
                               <p className={['text-xs font-mono font-bold', isSel ? 'text-green-300' : 'text-gray-300'].join(' ')}>
                                 {ventP ? fmtVES(ventP) : '—'}
                               </p>
-                              <p className="text-[9px] text-gray-700 truncate">{buyR?.merchant ?? '—'}</p>
+                              <p className="text-xs text-gray-700 truncate">{buyR?.merchant ?? '—'}</p>
                             </div>
-                            <span className={['w-5 h-5 shrink-0 rounded-full flex items-center justify-center text-[10px] font-bold border transition-all',
+                            <span className={['w-5 h-5 shrink-0 rounded-full flex items-center justify-center text-xs font-bold border transition-all',
                               isSel
                                 ? 'bg-green-600 border-green-400 text-white'
                                 : 'border-gray-700 text-gray-600',
@@ -385,7 +385,7 @@ export function Calculator() {
                         )
                       })}
                     </div>
-                    <p className="text-[9px] text-gray-700 mt-1 px-1 text-right">ref: precio comprador −1 VES</p>
+                    <p className="text-xs text-gray-700 mt-1 px-1 text-right">ref: precio comprador −1 VES</p>
                   </div>
                 </div>
               </div>
@@ -406,7 +406,7 @@ export function Calculator() {
                             : 'bg-gray-800 border-gray-700/50 text-gray-600 hover:text-gray-400',
                         ].join(' ')}>
                         <div className="text-base leading-tight">{p.icon}</div>
-                        <div className="text-[9px] font-bold leading-tight">{p.label}</div>
+                        <div className="text-xs font-bold leading-tight">{p.label}</div>
                       </button>
                     ))}
                   </div>
@@ -419,7 +419,7 @@ export function Calculator() {
               ].join(' ')}>
                 <div className="flex items-center justify-between px-4 py-3 border-b border-white/5">
                   <div>
-                    <p className="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">Posición seleccionada</p>
+                    <p className="text-xs text-gray-500 uppercase tracking-wider font-semibold">Posición seleccionada</p>
                     <p className="text-sm font-semibold text-gray-200 mt-0.5">
                       COMPRA <span className="text-blue-400">#{stratBuyPos}</span>
                       {' '}×{' '}
@@ -427,7 +427,7 @@ export function Calculator() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[10px] text-gray-500 uppercase tracking-wider">ROI/ciclo</p>
+                    <p className="text-xs text-gray-500 uppercase tracking-wider">ROI/ciclo</p>
                     <p className={`text-2xl font-black font-mono leading-none ${roiColor(selectedRoi)}`}>
                       {selectedRoi !== null
                         ? `${selectedRoi >= 0 ? '+' : ''}${selectedRoi.toFixed(2)}%`
@@ -438,34 +438,34 @@ export function Calculator() {
 
                 <div className="grid grid-cols-2 divide-x divide-white/5">
                   <div className="px-4 py-2.5 text-center">
-                    <p className="text-[10px] text-gray-600 mb-0.5">Anuncio COMPRA</p>
+                    <p className="text-xs text-gray-600 mb-0.5">Anuncio COMPRA</p>
                     <p className="text-sm font-mono font-bold text-blue-300">{stratBuyP ? fmtVES(stratBuyP) : '—'}</p>
-                    <p className="text-[9px] text-gray-700">supera #{stratBuyPos} vendedor</p>
+                    <p className="text-xs text-gray-700">supera #{stratBuyPos} vendedor</p>
                   </div>
                   <div className="px-4 py-2.5 text-center">
-                    <p className="text-[10px] text-gray-600 mb-0.5">Anuncio VENTA</p>
+                    <p className="text-xs text-gray-600 mb-0.5">Anuncio VENTA</p>
                     <p className="text-sm font-mono font-bold text-green-300">{stratSellP ? fmtVES(stratSellP) : '—'}</p>
-                    <p className="text-[9px] text-gray-700">supera #{stratSellPos} comprador</p>
+                    <p className="text-xs text-gray-700">supera #{stratSellPos} comprador</p>
                   </div>
                 </div>
 
                 {stratResult ? (
                   <div className="grid grid-cols-3 divide-x divide-white/5 border-t border-white/5">
                     <div className="px-3 py-2.5 text-center">
-                      <p className="text-[10px] text-gray-600 mb-0.5">Ganancia/ciclo</p>
+                      <p className="text-xs text-gray-600 mb-0.5">Ganancia/ciclo</p>
                       <p className={`text-sm font-bold font-mono ${stratResult.ganancia >= 0 ? 'text-green-400' : 'text-red-400'}`}>
                         {stratResult.ganancia >= 0 ? '+' : ''}{fmtVES(stratResult.ganancia)}
                       </p>
                     </div>
                     <div className="px-3 py-2.5 text-center">
-                      <p className="text-[10px] text-gray-600 mb-0.5">Ciclos / 8h</p>
+                      <p className="text-xs text-gray-600 mb-0.5">Ciclos / 8h</p>
                       <p className="text-sm font-bold font-mono text-gray-300">
                         {opsPorDiaStrat}
-                        <span className="text-[9px] text-gray-600 font-normal ml-0.5">× {stratPulso}min</span>
+                        <span className="text-xs text-gray-600 font-normal ml-0.5">× {stratPulso}min</span>
                       </p>
                     </div>
                     <div className="px-3 py-2.5 text-center">
-                      <p className="text-[10px] text-gray-600 mb-0.5">Estimado 8h</p>
+                      <p className="text-xs text-gray-600 mb-0.5">Estimado 8h</p>
                       <p className={`text-sm font-bold font-mono ${gananciaDiaStrat >= 0 ? 'text-green-400' : 'text-red-400'}`}>
                         {gananciaDiaStrat >= 0 ? '+' : ''}{fmtVES(gananciaDiaStrat)}
                       </p>
@@ -482,7 +482,7 @@ export function Calculator() {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <p className="text-xs font-semibold text-gray-300 uppercase tracking-wider">Matriz de spreads</p>
-                  <span className="text-[10px] text-gray-600">ROI % por posición · toca para seleccionar</span>
+                  <span className="text-xs text-gray-600">ROI % por posición · toca para seleccionar</span>
                 </div>
 
                 <div className="border border-gray-700 rounded-xl overflow-hidden">
@@ -490,8 +490,8 @@ export function Calculator() {
                     <thead>
                       <tr className="bg-gray-800/60 border-b border-gray-700">
                         <th className="w-10 py-2 px-1">
-                          <span className="block text-[9px] text-blue-400/70 font-normal text-left pl-1">↓ COMPRA</span>
-                          <span className="block text-[9px] text-green-400/70 font-normal text-left pl-1">VENTA →</span>
+                          <span className="block text-xs text-blue-400/70 font-normal text-left pl-1">↓ COMPRA</span>
+                          <span className="block text-xs text-green-400/70 font-normal text-left pl-1">VENTA →</span>
                         </th>
                         {Array.from({ length: N }, (_, j) => (
                           <th key={j} className={['py-2 text-[11px] font-bold text-center transition-colors',
@@ -545,7 +545,7 @@ export function Calculator() {
 
                 {/* Leyenda */}
                 <div className="flex items-center gap-3 mt-2 px-0.5 flex-wrap">
-                  <div className="flex items-center gap-1 text-[10px] text-amber-400">
+                  <div className="flex items-center gap-1 text-xs text-amber-400">
                     <span className="font-black">★</span>
                     <span className="text-gray-600">mejor ahora</span>
                   </div>
@@ -555,7 +555,7 @@ export function Calculator() {
                     { label: '≥0.5%',bg: 'bg-amber-500/15'   },
                     { label: '<0%',  bg: 'bg-red-500/15'      },
                   ].map(l => (
-                    <div key={l.label} className="flex items-center gap-1 text-[10px]">
+                    <div key={l.label} className="flex items-center gap-1 text-xs">
                       <span className={`w-2.5 h-2.5 rounded ${l.bg} inline-block`} />
                       <span className="text-gray-600">{l.label}</span>
                     </div>
@@ -620,7 +620,7 @@ export function Calculator() {
                 {hasLiveRates && liveRate?.sellRates?.[0]?.price && (
                   <button
                     onClick={() => setHoldBuyPrice(String(liveRate.sellRates[0].price))}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-blue-500 hover:text-blue-300 font-bold transition-colors"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-blue-500 hover:text-blue-300 font-bold transition-colors"
                     title="Precio del vendedor más barato (tu ref. de compra)"
                   >
                     hoy
@@ -636,7 +636,7 @@ export function Calculator() {
               <div className="mb-4 border border-gray-700 rounded-xl overflow-hidden">
                 <div className="px-4 py-2.5 bg-gray-800/60 border-b border-gray-700 flex items-center justify-between">
                   <span className="text-xs font-semibold text-gray-300">Precio de tu anuncio de VENTA</span>
-                  <span className="text-[10px] text-gray-600">fee maker {(holdFee * 100).toFixed(2)}% en venta</span>
+                  <span className="text-xs text-gray-600">fee maker {(holdFee * 100).toFixed(2)}% en venta</span>
                 </div>
 
                 <div className="divide-y divide-gray-800/60">
@@ -654,7 +654,7 @@ export function Calculator() {
                         const p = suggestSellPriceForHold(holdBuyP, 0, holdExchange)
                         const pos = marketSellRates.findIndex(r => p <= r.price)
                         return (
-                          <span className="text-[10px] text-gray-600 w-16 text-right">
+                          <span className="text-xs text-gray-600 w-16 text-right">
                             {pos === -1 ? '↑ encima' : pos === 0 ? '#1 mkt' : `#${pos + 1} mkt`}
                           </span>
                         )
@@ -684,7 +684,7 @@ export function Calculator() {
                           ].join(' ')}>{pct}%</span>
                           <span className="text-xs text-gray-500">spread neto</span>
                           {isRecommended && (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 font-semibold">sugerido</span>
+                            <span className="text-xs px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 font-semibold">sugerido</span>
                           )}
                         </div>
                         <div className="flex items-center gap-3">
@@ -692,7 +692,7 @@ export function Calculator() {
                             {fmtVES(target)}
                           </span>
                           {posLabel && (
-                            <span className={`text-[10px] font-semibold w-20 text-right ${posColor}`}>{posLabel}</span>
+                            <span className={`text-xs font-semibold w-20 text-right ${posColor}`}>{posLabel}</span>
                           )}
                         </div>
                       </div>
@@ -703,7 +703,7 @@ export function Calculator() {
                 {/* Resumen si tiene USDT ingresado */}
                 {holdUsdtAmt > 0 && (
                   <div className="border-t border-gray-700 px-4 py-2.5 bg-gray-800/30">
-                    <p className="text-[10px] text-gray-500 uppercase tracking-wider mb-2 font-semibold">
+                    <p className="text-xs text-gray-500 uppercase tracking-wider mb-2 font-semibold">
                       Ganancia estimada si vendes {fmtUSDT(holdUsdtAmt)} USDT al precio sugerido (2%)
                     </p>
                     {(() => {
@@ -714,15 +714,15 @@ export function Calculator() {
                       return (
                         <div className="grid grid-cols-3 gap-2 text-center">
                           <div>
-                            <p className="text-[10px] text-gray-600 mb-0.5">Costo</p>
+                            <p className="text-xs text-gray-600 mb-0.5">Costo</p>
                             <p className="text-xs font-mono font-semibold text-gray-400">{fmtVES(cost)}</p>
                           </div>
                           <div>
-                            <p className="text-[10px] text-gray-600 mb-0.5">Recibes</p>
+                            <p className="text-xs text-gray-600 mb-0.5">Recibes</p>
                             <p className="text-xs font-mono font-semibold text-green-300">{fmtVES(netFiat)}</p>
                           </div>
                           <div>
-                            <p className="text-[10px] text-gray-600 mb-0.5">Ganancia</p>
+                            <p className="text-xs text-gray-600 mb-0.5">Ganancia</p>
                             <p className="text-xs font-mono font-bold text-green-400">+{fmtVES(profit)}</p>
                           </div>
                         </div>
@@ -737,7 +737,7 @@ export function Calculator() {
                 <div className="border border-gray-700 rounded-xl overflow-hidden">
                   <div className="px-4 py-2.5 bg-gray-800/60 border-b border-gray-700">
                     <p className="text-xs font-semibold text-gray-300">Vendedores activos en mercado · {activeFiat}</p>
-                    <p className="text-[10px] text-gray-600 mt-0.5">Tu competencia directa — los anuncios de VENTA actuales</p>
+                    <p className="text-xs text-gray-600 mt-0.5">Tu competencia directa — los anuncios de VENTA actuales</p>
                   </div>
                   <div className="divide-y divide-gray-800/60">
                     {marketSellRates.map((r, i) => {
@@ -747,11 +747,11 @@ export function Calculator() {
                         <div key={i} className="flex items-center justify-between px-4 py-2.5">
                           <div className="min-w-0">
                             <p className="text-xs text-gray-400 font-medium truncate max-w-[120px]">{r.merchant}</p>
-                            <p className="text-[10px] text-gray-600">{fmtVES(r.minAmount)} – {fmtVES(r.maxAmount)}</p>
+                            <p className="text-xs text-gray-600">{fmtVES(r.minAmount)} – {fmtVES(r.maxAmount)}</p>
                           </div>
                           <div className="text-right shrink-0 ml-3">
                             <p className="text-sm font-mono font-bold text-green-300">{fmtVES(r.price)}</p>
-                            <p className={`text-[10px] font-semibold ${spreadColor}`}>
+                            <p className={`text-xs font-semibold ${spreadColor}`}>
                               → {spreadIfMatch >= 0 ? '+' : ''}{spreadIfMatch.toFixed(2)}% si igualo
                             </p>
                           </div>
@@ -804,7 +804,7 @@ export function Calculator() {
           )}
 
           {/* Inputs esenciales */}
-          <div className="grid grid-cols-3 gap-3 mb-4">
+          <div className="grid sm:grid-cols-3 gap-3 mb-4">
             <NumInput label="Capital (VES)" placeholder="0,00" value={metaCapital} onChange={setMetaCapital} />
             <div>
               <label className="text-xs font-medium text-gray-400 uppercase tracking-wider block mb-1.5">Ciclo (min)</label>
@@ -883,7 +883,7 @@ export function Calculator() {
                   return (
                     <div key={i} className={['p-3 rounded-xl border text-center',
                       i === 2 ? 'bg-amber-500/8 border-amber-500/20' : 'bg-gray-800/40 border-gray-700'].join(' ')}>
-                      <p className="text-[10px] text-gray-500 mb-1">{labels[i]}</p>
+                      <p className="text-xs text-gray-500 mb-1">{labels[i]}</p>
                       <p className="text-xs text-gray-400 font-mono mb-1">{h}h · {ops} ops</p>
                       <p className={`text-sm font-bold font-mono ${gan > 0 ? 'text-green-400' : 'text-red-400'}`}>
                         {gan > 0 ? '+' : ''}{fmtVES(gan)}

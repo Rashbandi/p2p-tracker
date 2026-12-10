@@ -1,4 +1,5 @@
 'use client'
+import { amount } from '@/lib/amount'
 import { useEffect, useState, FormEvent } from 'react'
 import type { P2PCycle, P2PTrade } from '@/types'
 import { supabase } from '@/lib/supabase'
@@ -42,8 +43,11 @@ export function OrderBook({cycle, onChange, onExit}: {
     const form=e.currentTarget
     const fields=new FormData(form)
     const val=(key:string)=>String(fields.get(key)??'').trim()
-    const decimal=(key:string)=>val(key).replace(',','.')
+    const decimal=(key:string)=>amount(val(key),key==='cash'?2:8)
     setError('')
+    if(['price','coins','cash'].some(k=>!decimal(k)||Number(decimal(k))<=0) || (val('fee')&&!decimal('fee'))){
+      setError('Revisa los importes. Usa hasta 2 decimales en el banco y 8 en USDT y precio.');return
+    }
     setBusy(true)
     try{
       const {data,error}=await supabase.from('p2p_trades').insert({
@@ -59,20 +63,20 @@ export function OrderBook({cycle, onChange, onExit}: {
       const res=await supabase.from('p2p_cycles').select('*').eq('id',cycle.id).single()
       if(res.error){setReady(false);setError('Orden guardada. Recarga para actualizar el saldo.');return}
       onChange(res.data as P2PCycle)
-    }finally{setBusy(false)}
+    }catch{setError('Se perdió la conexión. Recarga y revisa el historial antes de volver a guardar.')}finally{setBusy(false)}
   }
   const input=(name:string,label:string,digits=8)=><Input name={name} label={label} inputMode="decimal"
-    required={name!=='fee'} pattern={'[0-9]+([.,][0-9]{1,'+digits+'})?'} placeholder="0" title={'Sin separadores de miles. Hasta '+digits+' decimales.'}/>
-  return <section className="rounded-2xl bg-gray-900 border border-gray-700 p-5 text-gray-200 space-y-5">
+    required={name!=='fee'}  placeholder="0" title={'Hasta '+digits+' decimales.'}/>
+  return <section className="panel cycle-form p-4 sm:p-6 space-y-5 min-w-0">
     <button disabled={busy} className="text-green-400 text-sm" onClick={onExit}>← Todos los ciclos</button>
-    <h1 className="font-semibold text-xl">{cycle.name} · {cycle.exchange}</h1>
-    <div className="grid gap-3 sm:grid-cols-3">
-      <div>Disponible · {cycle.fiat}<p className="font-mono text-xl">{fmtVES(cycle.available_fiat)}</p></div>
+    <h1 className="font-semibold text-xl break-words">{cycle.name} · <span className="capitalize">{cycle.exchange}</span></h1>
+    <div className="grid gap-3 sm:grid-cols-3 text-sm text-gray-400 [&>div]:bg-[#0c1726] [&>div]:rounded-xl [&>div]:p-4 [&_p]:mt-1">
+      <div>Disponible · {cycle.fiat}<p className="font-mono text-xl text-white">{fmtVES(cycle.available_fiat)}</p></div>
       <div>Saldo USDT<p className="font-mono text-xl text-emerald-300">{coins(cycle.available_usdt)}</p></div>
-      <div>Órdenes completadas<p className="font-mono text-xl">{orders.length}</p></div>
+      <div>Órdenes completadas<p className="font-mono text-xl text-white">{orders.length}</p></div>
     </div>
     {open && <form onSubmit={save} className="space-y-4 border-y border-gray-700 py-4">
-      <div className="flex gap-2">{(['buy','sell'] as const).map(s=><button key={s} type="button" disabled={busy}
+      <div className="flex gap-2">{(['buy','sell'] as const).map(s=><button key={s} aria-pressed={side===s} type="button" disabled={busy}
         onClick={()=>setSide(s)} className={'rounded-lg px-4 py-2 '+(side===s?'bg-emerald-400 text-black':'bg-gray-800')}>{s==='buy'?'Compra':'Venta'}</button>)}</div>
       <fieldset key={side} disabled={busy} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <Input name="id" label="ID de orden" required maxLength={100}/>
@@ -83,11 +87,11 @@ export function OrderBook({cycle, onChange, onExit}: {
         <Input name="bank" label="Banco o método" required />
         <Input name="time" type="datetime-local" label="Hora local · vacío para ahora" />
       </fieldset>
-      <p className="text-xs text-gray-400">Usa los movimientos reales del banco y del exchange. La comisión es informativa. Registra en orden cronológico, sin separadores de miles. Verifica antes de guardar, las órdenes son definitivas.</p>
+      <p className="text-sm text-gray-400">Usa los movimientos reales del banco y del exchange. La comisión es informativa. Registra en orden cronológico, con coma decimal. Verifica antes de guardar, las órdenes son definitivas.</p>
       <button disabled={busy||!ready} className="rounded-lg px-4 py-2 bg-green-500 text-black font-semibold disabled:opacity-50">{busy?'Guardando…':buy?'Guardar compra':'Guardar venta'}</button>
     </form>}
-    {error && <p role="alert" className="text-rose-400">{error}</p>}
-    <div className="overflow-x-auto"><table className="w-full text-left text-sm whitespace-nowrap">
+    {error && <p role="alert" className="text-rose-300 rounded-xl p-3 bg-rose-500/10">{error}</p>}
+    <div className="overflow-x-auto max-w-full"><table className="w-full text-left text-sm whitespace-nowrap">
       <thead><tr>{['Orden','Fecha','Tipo','Precio','USDT','Comisión USDT',cycle.fiat,'Método'].map(k=><th className="pr-6 pb-3 text-gray-400" key={k}>{k}</th>)}</tr></thead>
       <tbody>{orders.map(o=><tr key={o.id} className="border-t border-gray-800">
         {[o.order_ref,new Date(o.traded_at).toLocaleString('es-VE'),o.type==='buy'?'Compra':'Venta',coins(o.price),coins(o.usdt_amount),coins(o.commission_usdt),fmtVES(o.fiat_amount),o.pay_method].map((x,i)=><td className="pr-6 py-3" key={i}>{x}</td>)}

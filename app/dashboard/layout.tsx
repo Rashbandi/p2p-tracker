@@ -42,7 +42,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#111827] flex items-center justify-center">
+      <div className="min-h-screen bg-theme flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 border-2 border-green-500 border-t-transparent rounded-full animate-spin" />
           <p className="text-sm text-gray-500">Cargando…</p>
@@ -54,7 +54,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   if (!user) return null
 
   return (
-    <div className="min-h-screen bg-[#111827] flex flex-col">
+    <div className="min-h-screen bg-theme flex flex-col">
       {/* Inactivity warning overlay */}
       {warning && (
         <InactivityWarning
@@ -65,67 +65,30 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       )}
 
       {/* Top bar */}
-      <header className="h-14 border-b border-[#374151] bg-[#1f2937] flex items-center px-4 gap-4 sticky top-0 z-40">
-        {/* Logo */}
-        <div className="flex items-center gap-2.5 flex-shrink-0">
-          <div className="w-7 h-7 rounded-lg bg-green-500/10 border border-green-500/20 flex items-center justify-center">
-            <svg className="w-3.5 h-3.5 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-                d="M3 6l9-4 9 4v6c0 5.25-4.05 9.15-9 10.5C6.05 21.15 3 17.25 3 12V6z" />
+      <header className="account-bar">
+        <div className="bar-inner">
+          <Link href="/dashboard" aria-label={APP_NAME} className="flex gap-2.5 items-center shrink-0">
+            <svg viewBox="0 0 44 32" width="38" height="32" fill="none" aria-hidden="true">
+              <path d="M22 16C15 6 13 5 10 5C-1 5-1 27 10 27C17 27 26 5 34 5C45 5 45 27 34 27C30 27 27 23 22 16Z" stroke="#51e2b5" strokeWidth="4" strokeLinecap="round"/>
             </svg>
-          </div>
-          <span className="text-sm font-semibold text-white hidden sm:block">{APP_NAME}</span>
-        </div>
-
-        {/* Nav */}
-        <nav className="flex items-center gap-0.5 ml-2">
-          {NAV.map(item => {
-            const active = pathname === item.href
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={[
-                  'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all',
-                  active
-                    ? 'bg-green-500/10 text-green-400'
-                    : 'text-gray-500 hover:text-gray-300 hover:bg-gray-700/50',
-                ].join(' ')}
-              >
-                {item.icon}
-                {item.label}
-              </Link>
-            )
-          })}
-        </nav>
-
-        {/* Right side */}
-        <div className="ml-auto flex items-center gap-2">
-          {/* Live dot */}
-          <span className="flex items-center gap-1.5 text-xs text-gray-500">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-            <span className="hidden sm:inline">En vivo</span>
-          </span>
-
-          {/* User menu */}
-          <div className="flex items-center gap-2 pl-2 border-l border-gray-700">
-            <div className="w-7 h-7 rounded-full bg-green-500/10 border border-green-500/20 flex items-center justify-center">
-              <span className="text-xs font-semibold text-green-400">
-                {(user.user_metadata?.full_name ?? user.email ?? '?')[0].toUpperCase()}
-              </span>
-            </div>
-            <button
-              onClick={signOut}
-              className="text-xs text-gray-500 hover:text-gray-300 transition-colors hidden sm:block"
-            >
-              Salir
-            </button>
+            <span className="font-semibold text-white hidden sm:block">{APP_NAME}</span>
+          </Link>
+          <nav aria-label="Principal" className="flex gap-1">
+            {NAV.map(item => <Link key={item.href} href={item.href}
+              aria-current={pathname===item.href?'page':undefined}
+              className={`flex items-center gap-2 px-2 sm:px-4 py-2 rounded-xl text-sm font-medium [&>svg]:hidden min-[420px]:[&>svg]:block ${pathname===item.href?'bg-green-500/10 text-green-400':'text-gray-400 hover:bg-gray-800 hover:text-white'}`}>
+              {item.icon}{item.label}
+            </Link>)}
+          </nav>
+          <div className="ml-auto flex items-center gap-3">
+            <span className="hidden sm:grid place-items-center w-8 h-8 rounded-full bg-gray-700 text-sm text-white">
+              {(user.user_metadata?.full_name || user.email || '?')[0].toUpperCase()}
+            </span>
+            <button onClick={signOut} className="text-sm text-gray-400 hover:text-white py-2">Salir</button>
           </div>
         </div>
       </header>
-
-      {/* Page content */}
-      <main className="flex-1 p-4 max-w-7xl mx-auto w-full">
+      <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-7xl mx-auto w-full min-w-0">
         {children}
       </main>
     </div>

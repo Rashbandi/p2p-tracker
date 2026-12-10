@@ -10,16 +10,17 @@ const config: Config = {
     extend: {
       colors: {
         bg: '#111827',
-        surface: '#1f2937',
+        surface: '#142132',
         border: '#374151',
         borderLight: '#4b5563',
         text: '#f9fafb',
         muted: '#9ca3af',
         faint: '#6b7280',
-        green: '#10b981',
-        red: '#ef4444',
-        amber: '#f59e0b',
-        blue: '#3b82f6',
+        green: { 300: '#7deecd', 400: '#51e2b5', 500: '#32d6a1', 600: '#087757' },
+        blue: { 400: '#8fc5ff', 500: '#7abaff' },
+        amber: { 400: '#f5cc7d', 500: '#ecc16c' },
+        red: { 400: '#ff9097', 500: '#ff818e' },
+        gray: { 400: '#bdcad8', 500: '#aabacc', 600: '#94a8bd', 700: '#344458', 800: '#1b293b', 900: '#0c1522' },
         input: '#07080f',
       },
       fontFamily: {

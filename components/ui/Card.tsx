@@ -9,14 +9,14 @@ export function Card({ children, className, padding = 'md', ...props }: CardProp
   const paddings = {
     none: '',
     sm:   'p-3',
-    md:   'p-4',
+    md:   'p-4 sm:p-5',
     lg:   'p-6',
   }
 
   return (
     <div
       className={cn(
-        'bg-[#1f2937] border border-[#374151] rounded-xl',
+        'panel',
         paddings[padding],
         className
       )}
@@ -29,7 +29,7 @@ export function Card({ children, className, padding = 'md', ...props }: CardProp
 
 export function CardHeader({ children, className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn('flex items-center justify-between mb-4', className)} {...props}>
+    <div className={cn('flex items-center justify-between gap-3 flex-wrap mb-4', className)} {...props}>
       {children}
     </div>
   )
@@ -37,7 +37,7 @@ export function CardHeader({ children, className, ...props }: HTMLAttributes<HTM
 
 export function CardTitle({ children, className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <h3 className={cn('text-sm font-semibold text-gray-400 uppercase tracking-wider', className)} {...props}>
+    <h3 className={cn('text-base font-semibold text-gray-100', className)} {...props}>
       {children}
     </h3>
   )

@@ -1,5 +1,5 @@
 'use client'
-import { InputHTMLAttributes, forwardRef, useState } from 'react'
+import { InputHTMLAttributes, forwardRef, useState, useId } from 'react'
 import { cn } from '@/lib/utils'
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -11,12 +11,13 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ label, error, icon, rightIcon, className, style, ...props }, ref) => {
+    const inputId = useId()
     const [focused, setFocused] = useState(false)
 
     return (
       <div className="flex flex-col gap-1">
         {label && (
-          <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">
+          <label htmlFor={props.id ?? inputId} className="text-xs font-medium text-gray-400 uppercase tracking-wider">
             {label}
           </label>
         )}
@@ -26,7 +27,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               {icon}
             </span>
           )}
-          <input
+          <input id={inputId}
             ref={ref}
             onFocus={e => { setFocused(true); props.onFocus?.(e) }}
             onBlur={e => { setFocused(false); props.onBlur?.(e) }}
@@ -73,16 +74,17 @@ interface NumInputProps {
 }
 
 export function NumInput({ value, onChange, placeholder, label, decimals = 2, className, onKeyDown }: NumInputProps) {
+  const inputId = useId()
   const [focused, setFocused] = useState(false)
 
   return (
     <div className="flex flex-col gap-1">
       {label && (
-        <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">
+        <label htmlFor={inputId} className="text-xs font-medium text-gray-400 uppercase tracking-wider">
           {label}
         </label>
       )}
-      <input
+      <input id={inputId}
         type="text"
         inputMode="decimal"
         value={value}

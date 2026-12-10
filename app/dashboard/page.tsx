@@ -7,8 +7,7 @@ import { RatesPanel } from '@/components/dashboard/RatesPanel'
 import { Calculator } from '@/components/dashboard/Calculator'
 import { DonutChart } from '@/components/dashboard/DonutChart'
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card'
-import { Badge } from '@/components/ui/Badge'
-import { fmtVES, fmtUSDT } from '@/lib/utils'
+import { fmtVES } from '@/lib/utils'
 import { RatesProvider } from '@/context/RatesContext'
 import type { P2PCycle } from '@/types'
 
@@ -16,8 +15,8 @@ const CHART_COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#e
 
 export default function DashboardPage() {
   const { user } = useAuth()
+  const [failed, setFailed] = useState(false)
   const [cycles, setCycles]         = useState<P2PCycle[]>([])
-  const [hideZero, setHideZero]     = useState(false)
   const [hideSaldos, setHideSaldos] = useState(false)
 
   useEffect(() => {
@@ -27,14 +26,15 @@ export default function DashboardPage() {
       .select('*')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
-      .then(({ data }) => data && setCycles(data as P2PCycle[]))
+      .then(({data,error})=>{setFailed(!!error);if(data)setCycles(data as P2PCycle[])})
   }, [user])
 
   const activeCycles  = cycles.filter(c => c.status === 'active')
   const closedCycles  = cycles.filter(c => c.status === 'closed')
+  const closedVES = closedCycles.filter(c => c.fiat === 'VES')
   const totalFiat     = activeCycles.filter(c => c.fiat === "VES").reduce((s, c) => s + (c.available_fiat ?? 0), 0)
   const totalUsdt     = activeCycles.reduce((s, c) => s + (c.available_usdt ?? 0), 0)
-  const totalProfit   = closedCycles.filter(c => c.fiat === "VES").reduce((s, c) => s + (c.profit_fiat ?? 0), 0)
+  const totalProfit   = closedVES.reduce((s, c) => s + (c.profit_fiat ?? 0), 0)
 
   // Donut chart data per fiat
   const fiatMap: Record<string, number> = {}
@@ -42,25 +42,24 @@ export default function DashboardPage() {
     fiatMap[c.fiat] = (fiatMap[c.fiat] ?? 0) + 1
   }
   const chartData = Object.entries(fiatMap)
-    .filter(([, v]) => !hideZero || v > 0)
     .map(([label, value], i) => ({ label, value, color: CHART_COLORS[i % CHART_COLORS.length] }))
 
-  const maskVal = (v: string) => hideSaldos ? '••••••' : v
+  const maskVal = (v: string) => failed ? '—' : hideSaldos ? '••••••' : v
 
   return (
     <RatesProvider>
     <div className="fade-in">
-      {/* Welcome */}
-      <div className="flex items-center justify-between mb-6">
+      {failed && <p role="alert" className="text-red-300 mb-5">No se pudieron cargar los saldos. Recarga para volver a intentar.</p>}
+      <div className="flex items-center justify-between gap-3 flex-wrap mb-6">
         <div>
-          <h1 className="text-xl font-bold text-white">
-            Buen día, {user?.user_metadata?.full_name?.split(' ')[0] ?? 'Trader'} 👋
+          <h1 className="page-heading">
+            Resumen P2P
           </h1>
-          <p className="text-sm text-gray-500 mt-0.5">Resumen de tu actividad P2P</p>
+          <p className="text-sm text-gray-500 mt-0.5">Saldos y resultados de tus ciclos</p>
         </div>
         <button
           onClick={() => setHideSaldos(v => !v)}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-800 text-xs text-gray-400 hover:text-gray-200 transition-colors"
+          className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-gray-800 text-sm text-gray-400 hover:text-gray-200 transition-colors"
         >
           {hideSaldos ? (
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -80,125 +79,88 @@ export default function DashboardPage() {
       </div>
 
       {/* KPI row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+      <div className="grid grid-cols-2 min-[920px]:grid-cols-4 gap-3 sm:gap-4 mb-5">
         {[
           {
             label: 'Disponible · VES',
             val: maskVal(fmtVES(totalFiat)),
-            sub: 'Ciclos abiertos en VES',
+            sub: 'Ciclos abiertos',
             color: 'text-blue-400',
-            icon: '💰',
+            icon: 'M3 6h18v13H3z M3 6l14-3v3 M21 11h-6v4h6',
           },
           {
             label: 'Saldo USDT',
-            val: maskVal(fmtUSDT(totalUsdt) + ' USDT'),
+            val: maskVal(totalUsdt.toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:8})),
             sub: 'Ciclos abiertos',
             color: 'text-amber-400',
-            icon: '₮',
+            icon: 'M9 9h6m-3 0v7m-4-4h8 M22 12a10 10 0 1 0-20 0a10 10 0 1 0 20 0',
           },
           {
-            label: 'Resultado cerrado · VES',
+            label: 'Resultado · VES',
             val: maskVal(fmtVES(totalProfit)),
-            sub: `${closedCycles.filter(c => c.fiat === "VES").length} ciclos cerrados`,
+            sub: closedVES.length===1?'1 ciclo cerrado':closedVES.length+' ciclos cerrados',
             color: totalProfit >= 0 ? 'text-green-400' : 'text-red-400',
-            icon: '📈',
+            icon: 'M3 18l6-7 4 4 8-10m-6 0h6v6',
           },
           {
             label: 'Ciclos activos',
-            val: String(activeCycles.length),
-            sub: `${cycles.length} ciclos totales`,
+            val: failed?'—':String(activeCycles.length),
+            sub: cycles.length===1?'1 ciclo registrado':cycles.length+' ciclos registrados',
             color: 'text-green-400',
-            icon: '🔄',
+            icon: 'M3 11a9 9 0 0 1 16-5l2 3m0-5v5h-5M21 13a9 9 0 0 1-16 5l-2-3m0 5v-5h5',
           },
         ].map((kpi, i) => (
           <Card key={i} padding="md">
-            <div className="flex items-start justify-between mb-2">
-              <span className="text-xs text-gray-500 font-medium">{kpi.label}</span>
-              <span className="text-lg">{kpi.icon}</span>
+            <div className="flex items-center justify-between gap-1 mb-3">
+              <span className="text-[13px] sm:text-sm text-gray-300 font-medium">{kpi.label}</span>
+              <svg viewBox="0 0 24 24" className={'w-5 h-5 shrink-0 hidden min-[440px]:block '+kpi.color} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={kpi.icon}/></svg>
             </div>
-            <p className={`text-xl font-bold font-mono ${kpi.color} mb-1`}>{kpi.val}</p>
+            <p className={`stat ${kpi.color} mb-1`}>{kpi.val}</p>
             <p className="text-xs text-gray-600">{kpi.sub}</p>
           </Card>
         ))}
       </div>
 
-      {/* Main grid: Estrategias Inteligentes y Distribución */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
-        {/* Smart Strategies — takes 2 cols */}
-        <div className="lg:col-span-2">
-          <SmartStrategies />
-        </div>
-
-        {/* Portfolio donut */}
-        <Card>
+      <div className="grid min-[900px]:grid-cols-3 gap-5 mb-5">
+        <Card className="min-[900px]:col-span-2 min-w-0">
           <CardHeader>
-            <CardTitle>Ciclos activos por moneda</CardTitle>
-            <button
-              onClick={() => setHideZero(v => !v)}
-              className="text-xs text-gray-600 hover:text-gray-400 transition-colors"
-            >
-              {hideZero ? 'Ver todos' : 'Ocultar ceros'}
-            </button>
+            <CardTitle>Ciclos activos</CardTitle>
+            <a href="/cycles?new=1" className="action">+ Nuevo ciclo</a>
           </CardHeader>
-          {chartData.length > 0 ? (
-            <DonutChart data={chartData} />
-          ) : (
-            <div className="py-8 text-center text-sm text-gray-600">
-              Sin ciclos registrados
+          {failed?<p>Revisa tu conexión.</p>:activeCycles.length===0?(
+            <div className="rounded-xl border border-dashed border-gray-700 text-center py-9 px-4">
+              <p className="font-medium text-gray-100">Aún no tienes ciclos activos</p>
+              <p className="text-sm text-gray-400 mt-2">Abre un ciclo para registrar tus compras y ventas.</p>
+            </div>
+          ):(
+            <div className="space-y-2 max-h-72 overflow-auto">
+              {activeCycles.map(cycle=>
+                <a key={cycle.id} href={'/cycles?id='+cycle.id} className="flex items-center justify-between gap-3 p-4 bg-gray-800 hover:bg-gray-700 rounded-xl">
+                  <div className="min-w-0">
+                    <p className="font-semibold truncate">{cycle.name}</p>
+                    <p className="text-sm text-gray-400 mt-1 capitalize">{cycle.exchange} · {cycle.fiat}</p>
+                  </div>
+                  <div className="text-right text-sm">
+                    <p className="font-semibold text-blue-400">{maskVal(fmtVES(cycle.available_fiat))} {cycle.fiat}</p>
+                    <p className="text-gray-300 mt-1">{maskVal(cycle.available_usdt.toLocaleString('es-VE',{maximumFractionDigits:8}))} USDT</p>
+                  </div>
+                </a>)}
             </div>
           )}
+          <a href="/cycles" className="inline-block text-sm font-semibold text-green-400 hover:text-green-300 mt-4">Ver todos los ciclos →</a>
+        </Card>
+        <Card className="min-w-0">
+          <CardHeader><CardTitle>Ciclos por moneda</CardTitle></CardHeader>
+          {chartData.length > 0 ? <DonutChart data={chartData} /> :
+            <div className="grid justify-items-center gap-3 py-2">
+              <div className="grid place-items-center w-28 h-28 rounded-full border-[12px] border-gray-700 text-2xl font-semibold">{failed?'—':'0'}</div>
+              <p className="text-sm text-gray-400">Sin ciclos activos</p>
+            </div>}
         </Card>
       </div>
-
-      {/* Grid Secundario: Panel de Tasas y Ciclos Activos */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
-        {/* Rates Panel — takes 2 cols */}
-        <div className="lg:col-span-2">
-          <RatesPanel />
-        </div>
-
-        {/* Active cycles */}
-        <div className="lg:col-span-1">
-          <Card>
-            <CardHeader>
-              <CardTitle>Ciclos activos</CardTitle>
-              <Badge variant="green" dot>{activeCycles.length} activos</Badge>
-            </CardHeader>
-
-            {activeCycles.length === 0 ? (
-              <div className="py-8 text-center">
-                <p className="text-sm text-gray-600 mb-3">No hay ciclos activos</p>
-                <a
-                  href="/cycles"
-                  className="text-xs text-green-400 hover:text-green-300 font-medium"
-                >
-                  Crear primer ciclo →
-                </a>
-              </div>
-            ) : (
-              <div className="flex flex-col gap-2">
-                {activeCycles.map(cycle => (
-                  <div key={cycle.id} className="flex items-center justify-between p-3 bg-gray-800/50 rounded-xl">
-                  <div>
-                    <p className="text-sm font-medium text-white">{cycle.name}</p>
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      {cycle.exchange} · {cycle.fiat}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm font-mono font-semibold text-blue-400">
-                      {maskVal(fmtVES(cycle.available_fiat))}
-                    </p>
-                    <p className="text-xs text-gray-600 mt-0.5">
-                      {maskVal(fmtUSDT(cycle.available_usdt))} USDT
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
-        </div>
+      <div className="grid xl:grid-cols-3 gap-5 mb-5 items-start">
+        <div className="xl:col-span-2 min-w-0"><RatesPanel /></div>
+        <SmartStrategies />
       </div>
       <Calculator />
     </div>

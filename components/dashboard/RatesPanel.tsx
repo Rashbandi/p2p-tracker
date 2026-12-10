@@ -165,7 +165,7 @@ export function RatesPanel() {
       )}
 
       {/* Fiat tabs */}
-      <div className="flex gap-1.5 mb-4">
+      <div className="flex flex-wrap gap-1.5 mb-4">
         {fiats.map(fiat => (
           <button
             key={fiat}
@@ -194,7 +194,7 @@ export function RatesPanel() {
       ) : rate ? (
         <>
           {/* Summary */}
-          <div className="grid grid-cols-3 gap-3 mb-4">
+          <div className="grid min-[500px]:grid-cols-3 gap-3 mb-4">
             <div className="bg-gray-800/50 rounded-xl p-3 text-center">
               <p className="text-xs text-gray-500 mb-1">Compra prom.</p>
               <p className="text-sm font-bold text-blue-400 font-mono">{fmtVES(rate.avgBuy)}</p>
@@ -208,7 +208,7 @@ export function RatesPanel() {
               <p className={`text-sm font-bold font-mono ${rate.spreadPct > 1 ? 'text-amber-400' : 'text-gray-400'}`}>
                 {rate.spreadPct.toFixed(2)}%
               </p>
-              <p className="text-[10px] text-gray-600 mt-0.5">+~0.30% comisión</p>
+              <p className="text-xs text-gray-600 mt-0.5">Antes de comisiones</p>
             </div>
           </div>
 
@@ -236,25 +236,25 @@ export function RatesPanel() {
                 </span>
               </div>
             </div>
-            <div className="border-t border-amber-500/10 pt-2 text-[10px] text-gray-600">
-              💰 Comisión Binance P2P: <span className="text-amber-500/80">Maker ~0.30%</span> · Taker 0% · El spread mostrado es bruto (sin incluir comisión)
+            <div className="border-t border-amber-500/10 pt-2 text-xs text-gray-600">
+              💰 Comisión Binance P2P: <span className="text-amber-500/80">Maker estimada 0,25 %</span> · Taker 0% · El spread mostrado es bruto (sin incluir comisión)
             </div>
           </div>
 
           {/* Top merchants */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid sm:grid-cols-2 gap-3">
             <div>
               <p className="text-xs text-gray-500 mb-1 flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-blue-400 inline-block" />
                 Top compradores
               </p>
-              <p className="text-[10px] text-green-500/70 mb-2 ml-3">📌 Ref. para tu anuncio de VENTA</p>
+              <p className="text-xs text-green-400 mb-2 ml-3">📌 Ref. para tu anuncio de VENTA</p>
               <div className="flex flex-col gap-1">
                 {rate.buyRates.slice(0, 5).map((r, i) => (
                   <div key={i} className="flex items-center justify-between px-2.5 py-1.5 bg-gray-800/40 rounded-lg">
                     <div className="min-w-0">
                       <span className="text-xs text-gray-500 truncate block max-w-[90px]">{r.merchant}</span>
-                      <span className="text-[10px] text-gray-700">{fmtVES(r.minAmount)}–{fmtVES(r.maxAmount)}</span>
+                      <span className="text-xs text-gray-700">{fmtVES(r.minAmount)}–{fmtVES(r.maxAmount)}</span>
                     </div>
                     <span className="text-xs font-mono text-blue-400 font-medium ml-2 shrink-0">{fmtVES(r.price)}</span>
                   </div>
@@ -267,13 +267,13 @@ export function RatesPanel() {
                 <span className="w-2 h-2 rounded-full bg-green-400 inline-block" />
                 Top vendedores
               </p>
-              <p className="text-[10px] text-blue-500/70 mb-2 ml-3">📌 Ref. para tu anuncio de COMPRA</p>
+              <p className="text-xs text-blue-400 mb-2 ml-3">📌 Ref. para tu anuncio de COMPRA</p>
               <div className="flex flex-col gap-1">
                 {rate.sellRates.slice(0, 5).map((r, i) => (
                   <div key={i} className="flex items-center justify-between px-2.5 py-1.5 bg-gray-800/40 rounded-lg">
                     <div className="min-w-0">
                       <span className="text-xs text-gray-500 truncate block max-w-[90px]">{r.merchant}</span>
-                      <span className="text-[10px] text-gray-700">{fmtVES(r.minAmount)}–{fmtVES(r.maxAmount)}</span>
+                      <span className="text-xs text-gray-700">{fmtVES(r.minAmount)}–{fmtVES(r.maxAmount)}</span>
                     </div>
                     <span className="text-xs font-mono text-green-400 font-medium ml-2 shrink-0">{fmtVES(r.price)}</span>
                   </div>
@@ -282,7 +282,7 @@ export function RatesPanel() {
             </div>
           </div>
         </>
-      ) : null}
+      ) : <p className="text-sm text-gray-400 py-3">Sin tasas disponibles para esta selección.</p>}
     </Card>
   )
 }

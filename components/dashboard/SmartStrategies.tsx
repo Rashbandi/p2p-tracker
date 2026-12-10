@@ -48,16 +48,16 @@ export function SmartStrategies() {
         </div>
       </CardHeader>
 
-      <div className="p-4 space-y-3">
+      <div className="space-y-3">
         {mockStrategies.map((strat) => (
           <div key={strat.id} className="border border-[#374151] bg-[#1f2937] rounded-xl overflow-hidden transition-all hover:border-gray-500 fade-in">
             {/* VISTA PRINCIPIANTE (Ruta Feliz) */}
             <div className="p-4">
-              <div className="flex justify-between items-center mb-3">
+              <div className="flex flex-wrap gap-2 justify-between items-center mb-3">
                 <div className="flex items-center gap-2 text-sm font-bold text-gray-200">
                   <span className="text-yellow-500">{strat.route.buy}</span>
                   <span className="text-gray-500 text-xs">➔</span>
-                  <Badge variant="gray" className="text-[10px] bg-gray-800">{strat.route.network}</Badge>
+                  <Badge variant="gray" className="text-xs bg-gray-800">{strat.route.network}</Badge>
                   <span className="text-gray-500 text-xs">➔</span>
                   <span className="text-blue-400">{strat.route.sell}</span>
                 </div>
@@ -66,23 +66,21 @@ export function SmartStrategies() {
                 </div>
               </div>
 
-              <div className="flex justify-between items-end">
+              <div className="flex flex-wrap gap-3 justify-between items-end">
                 <div>
-                  <p className="text-xs text-gray-400">Inversión sugerida: <span className="text-white font-mono">{fmtVES(strat.capital)}</span></p>
-                  <p className="text-sm mt-0.5">Ganancia limpia: <strong className="text-green-400 font-mono">+{fmtVES(strat.profit)}</strong></p>
+                  <p className="text-xs text-gray-400">Capital de ejemplo: <span className="text-white font-mono">{fmtVES(strat.capital)}</span></p>
+                  <p className="text-sm mt-0.5">Resultado simulado: <strong className="text-green-400 font-mono">+{fmtVES(strat.profit)}</strong></p>
                 </div>
-                <button className="bg-green-600 hover:bg-green-500 text-white px-4 py-1.5 rounded-lg text-xs font-medium transition-colors">
-                  Ejecutar Ciclo
-                </button>
+                <a href="/cycles?new=1" className="text-sm font-semibold text-green-400 hover:underline">Abrir nuevo ciclo →</a>
               </div>
             </div>
 
             {/* BOTÓN DIVULGACIÓN PRO */}
             <button 
               onClick={() => setExpandedId(expandedId === strat.id ? null : strat.id)}
-              className="w-full py-2 bg-[#111827] border-t border-[#374151] text-[10px] text-gray-500 hover:text-gray-300 flex justify-center items-center gap-1"
+              className="w-full py-2 bg-[#111827] border-t border-[#374151] text-xs text-gray-500 hover:text-gray-300 flex justify-center items-center gap-1"
             >
-              {expandedId === strat.id ? '▲ Ocultar desglose' : '▼ Auditar Matemáticas'}
+              {expandedId === strat.id ? '▲ Ocultar desglose' : '▼ Ver desglose'}
             </button>
 
             {/* VISTA PROFESIONAL (Comisiones y Tasas) */}
