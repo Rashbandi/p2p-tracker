@@ -42,16 +42,10 @@ export function SmartStrategies() {
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <div>
           <CardTitle className="text-white flex items-center gap-2">
-            ⚡ Oportunidades del Momento
-            <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+            Simulación Binance → Bybit
           </CardTitle>
-          <p className="text-xs text-gray-500 mt-1">Rutas calculadas en tiempo real con comisiones incluidas.</p>
+          <p className="text-xs text-gray-500 mt-1">Ejemplo ficticio en VES. Sin cotizaciones en vivo.</p>
         </div>
-        {/* Filtro rápido simulado */}
-        <select className="bg-[#07080f] border border-[#374151] text-xs text-gray-300 rounded-md px-2 py-1 focus-ring">
-          <option>🇻🇪 VES (Venezuela)</option>
-          <option>🇨🇴 COP (Colombia)</option>
-        </select>
       </CardHeader>
 
       <div className="p-4 space-y-3">
@@ -63,7 +57,7 @@ export function SmartStrategies() {
                 <div className="flex items-center gap-2 text-sm font-bold text-gray-200">
                   <span className="text-yellow-500">{strat.route.buy}</span>
                   <span className="text-gray-500 text-xs">➔</span>
-                  <Badge variant="outline" className="text-[10px] bg-gray-800">{strat.route.network}</Badge>
+                  <Badge variant="gray" className="text-[10px] bg-gray-800">{strat.route.network}</Badge>
                   <span className="text-gray-500 text-xs">➔</span>
                   <span className="text-blue-400">{strat.route.sell}</span>
                 </div>

@@ -1,4 +1,5 @@
 'use client'
+import { OrderBook } from '@/components/OrderBook'
 import { useState, useEffect, FormEvent } from 'react'
 import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/lib/supabase'
@@ -15,6 +16,8 @@ type Filter = 'all' | 'active' | 'closed'
 export default function CyclesPage() {
   const { user } = useAuth()
   const [cycles, setCycles]       = useState<P2PCycle[]>([])
+  const [selected,select] = useState<string | null>(null)
+  const [notice,message] = useState('')
   const [filter, setFilter]       = useState<Filter>('all')
   const [showNew, setShowNew]     = useState(false)
   const [confirmClose, setConfirmClose] = useState<string | null>(null)
@@ -37,7 +40,8 @@ export default function CyclesPage() {
       .select('*')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
-      .then(({ data }) => {
+      .then(({ data,error }) => {
+        if(error)message(error.message)
         data && setCycles(data as P2PCycle[])
         setLoading(false)
       })
@@ -50,9 +54,12 @@ export default function CyclesPage() {
   async function createCycle(e: FormEvent) {
     e.preventDefault()
     setFormError('')
-    if (!name) { setFormError('Asigna un nombre al ciclo'); return }
-    const cap = parseFloat(capital.replace(/\./g, '').replace(',', '.')) || 0
-    const capU = parseFloat(capitalUsdt.replace(/\./g, '').replace(',', '.')) || 0
+    if (!name.trim()) { setFormError('Asigna un nombre al ciclo'); return }
+    if (!/^\d+([.,]\d{1,2})?$/.test(capital) || (capitalUsdt && !/^\d+([.,]\d{1,8})?$/.test(capitalUsdt))) {
+      setFormError('Ingresa el capital sin separadores de miles. Hasta 2 decimales en fiat y 8 en USDT.');return
+    }
+    const cap = Number(capital.replace(',', '.'))
+    const capU = Number(capitalUsdt.replace(',', '.'))
     if (cap <= 0) { setFormError('Ingresa el capital en fiat'); return }
 
     setSaving(true)
@@ -71,6 +78,8 @@ export default function CyclesPage() {
       if (error) throw error
       setCycles(prev => [data as P2PCycle, ...prev])
       setShowNew(false)
+      setFilter('all')
+      select(data.id)
       resetForm()
     } catch (err: any) {
       setFormError(err.message ?? 'Error al crear ciclo')
@@ -80,13 +89,9 @@ export default function CyclesPage() {
   }
 
   async function closeCycle(id: string) {
-    const { error } = await supabase
-      .from('p2p_cycles')
-      .update({ status: 'closed', closed_at: new Date().toISOString() })
-      .eq('id', id)
-    if (!error) {
-      setCycles(prev => prev.map(c => c.id === id ? { ...c, status: 'closed' } : c))
-    }
+    const {data,error}=await supabase.from('p2p_cycles').update({status:'closed'}).eq('id',id).select().single()
+    message(error?.message || '')
+    if(data)setCycles(prev=>prev.map(c=>c.id===id?data as P2PCycle:c))
     setConfirmClose(null)
   }
 
@@ -95,8 +100,11 @@ export default function CyclesPage() {
     setCapital(''); setCapitalUsdt(''); setFormError('')
   }
 
+  const chosen=cycles.find(c=>c.id===selected)
+  if(chosen)return <OrderBook cycle={chosen} onExit={()=>select(null)} onChange={c=>setCycles(prev=>prev.map(x=>x.id===c.id?c:x))}/>
   return (
     <div className="fade-in">
+      {notice && <p role="alert" className="text-red-400">{notice}</p>}
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-xl font-bold text-white">Ciclos P2P</h1>
@@ -162,15 +170,16 @@ export default function CyclesPage() {
 
               <div className="grid grid-cols-2 gap-2 mb-3">
                 <div className="bg-gray-800/50 rounded-lg p-2">
-                  <p className="text-xs text-gray-500 mb-1">Capital fiat</p>
-                  <p className="text-sm font-mono font-semibold text-blue-400">{fmtVES(cycle.capital_fiat)}</p>
+                  <p className="text-xs text-gray-500 mb-1">Disponible</p>
+                  <p className="text-sm font-mono font-semibold text-blue-400">{fmtVES(cycle.available_fiat)}</p>
                 </div>
                 <div className="bg-gray-800/50 rounded-lg p-2">
-                  <p className="text-xs text-gray-500 mb-1">Capital USDT</p>
-                  <p className="text-sm font-mono font-semibold text-amber-400">{fmtUSDT(cycle.capital_usdt)} ₮</p>
+                  <p className="text-xs text-gray-500 mb-1">Saldo USDT</p>
+                  <p className="text-sm font-mono font-semibold text-amber-400">{cycle.available_usdt.toLocaleString('es-VE',{maximumFractionDigits:8})} ₮</p>
                 </div>
               </div>
 
+              <button onClick={()=>{select(cycle.id);message('');setConfirmClose(null)}} className="w-full text-sm text-green-300 bg-green-500/10 rounded-lg py-2 mb-3">{cycle.status==='active'?'Registrar o ver órdenes':'Ver historial'}</button>
               {cycle.profit_fiat !== null && (
                 <div className={`rounded-lg p-2 mb-3 ${cycle.profit_fiat >= 0 ? 'bg-green-500/10' : 'bg-red-500/10'}`}>
                   <p className="text-xs text-gray-500 mb-0.5">Ganancia</p>

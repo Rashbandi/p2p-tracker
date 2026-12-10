@@ -32,15 +32,14 @@ export default function DashboardPage() {
 
   const activeCycles  = cycles.filter(c => c.status === 'active')
   const closedCycles  = cycles.filter(c => c.status === 'closed')
-  const totalFiat     = cycles.reduce((s, c) => s + (c.capital_fiat ?? 0), 0)
-  const totalUsdt     = cycles.reduce((s, c) => s + (c.capital_usdt ?? 0), 0)
-  const totalProfit   = closedCycles.reduce((s, c) => s + (c.profit_fiat ?? 0), 0)
+  const totalFiat     = activeCycles.filter(c => c.fiat === "VES").reduce((s, c) => s + (c.available_fiat ?? 0), 0)
+  const totalUsdt     = activeCycles.reduce((s, c) => s + (c.available_usdt ?? 0), 0)
+  const totalProfit   = closedCycles.filter(c => c.fiat === "VES").reduce((s, c) => s + (c.profit_fiat ?? 0), 0)
 
   // Donut chart data per fiat
   const fiatMap: Record<string, number> = {}
-  for (const c of cycles) {
-    if (!c.capital_fiat) continue
-    fiatMap[c.fiat] = (fiatMap[c.fiat] ?? 0) + c.capital_fiat
+  for (const c of activeCycles) {
+    fiatMap[c.fiat] = (fiatMap[c.fiat] ?? 0) + 1
   }
   const chartData = Object.entries(fiatMap)
     .filter(([, v]) => !hideZero || v > 0)
@@ -84,23 +83,23 @@ export default function DashboardPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
         {[
           {
-            label: 'Capital en Fiat',
+            label: 'Disponible · VES',
             val: maskVal(fmtVES(totalFiat)),
-            sub: 'Todos los ciclos',
+            sub: 'Ciclos abiertos en VES',
             color: 'text-blue-400',
             icon: '💰',
           },
           {
-            label: 'Capital en USDT',
+            label: 'Saldo USDT',
             val: maskVal(fmtUSDT(totalUsdt) + ' USDT'),
-            sub: 'Total operado',
+            sub: 'Ciclos abiertos',
             color: 'text-amber-400',
             icon: '₮',
           },
           {
-            label: 'Ganancias netas',
+            label: 'Resultado cerrado · VES',
             val: maskVal(fmtVES(totalProfit)),
-            sub: `${closedCycles.length} ciclos cerrados`,
+            sub: `${closedCycles.filter(c => c.fiat === "VES").length} ciclos cerrados`,
             color: totalProfit >= 0 ? 'text-green-400' : 'text-red-400',
             icon: '📈',
           },
@@ -133,7 +132,7 @@ export default function DashboardPage() {
         {/* Portfolio donut */}
         <Card>
           <CardHeader>
-            <CardTitle>Distribución</CardTitle>
+            <CardTitle>Ciclos activos por moneda</CardTitle>
             <button
               onClick={() => setHideZero(v => !v)}
               className="text-xs text-gray-600 hover:text-gray-400 transition-colors"
@@ -179,4 +178,30 @@ export default function DashboardPage() {
             ) : (
               <div className="flex flex-col gap-2">
                 {activeCycles.map(cycle => (
-                  <div key={cycle
+                  <div key={cycle.id} className="flex items-center justify-between p-3 bg-gray-800/50 rounded-xl">
+                  <div>
+                    <p className="text-sm font-medium text-white">{cycle.name}</p>
+                    <p className="text-xs text-gray-500 mt-0.5">
+                      {cycle.exchange} · {cycle.fiat}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm font-mono font-semibold text-blue-400">
+                      {maskVal(fmtVES(cycle.available_fiat))}
+                    </p>
+                    <p className="text-xs text-gray-600 mt-0.5">
+                      {maskVal(fmtUSDT(cycle.available_usdt))} USDT
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+        </div>
+      </div>
+      <Calculator />
+    </div>
+    </RatesProvider>
+  )
+}

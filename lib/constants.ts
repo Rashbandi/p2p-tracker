@@ -7,7 +7,7 @@ export const TIMEOUT_MS = 30 * 60 * 1000       // 30 min inactivity
 export const WARN_BEFORE_MS = 5 * 60 * 1000    // show warning 5 min before
 
 // Commissions
-export const BINANCE_MAKER_FEE = 0.003           // 0.30% Latam maker fee (post ad)
+export const BINANCE_MAKER_FEE = 0.0025          // Supuesto de simulación del operador, no tarifa en vivo
 export const BINANCE_TAKER_FEE = 0              // 0% taker fee (accept ad)
 export const BYBIT_FEE = 0                      // 0% P2P
 

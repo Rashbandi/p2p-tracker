@@ -60,6 +60,8 @@ export interface P2PCycle {
   status: 'active' | 'closed'
   fiat: Fiat
   exchange: Exchange
+  available_fiat: number
+  available_usdt: number
   capital_fiat: number
   capital_usdt: number
   closed_fiat: number | null
