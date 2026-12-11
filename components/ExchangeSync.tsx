@@ -1,5 +1,6 @@
 'use client'
-import {useEffect,useState,type FormEvent} from 'react'
+import {useEffect,useState} from 'react'
+import Link from 'next/link'
 import {supabase} from '@/lib/supabase'
 import type {ExecutedOrder} from '@/lib/exchanges/history'
 import type {P2PCycle} from '@/types'
@@ -39,13 +40,6 @@ export function ExchangeSync({cycle,onImported}:{cycle:P2PCycle;onImported:()=>P
     try{await task()}catch(e){setNotice(e instanceof Error?e.message:'No se pudo completar la solicitud.')}
     finally{setBusy(false)}
   }
-  function connect(e:FormEvent<HTMLFormElement>){
-    e.preventDefault()
-    const form=e.currentTarget, fields=new FormData(form)
-    const key=String(fields.get('apiKey')).trim(),secret=String(fields.get('apiSecret')).trim()
-    form.reset()
-    run(async()=>{await call('connect',{key,secret});setConnected(true)})
-  }
   function lookup(){
     run(async()=>{
       setOrders([]);setReview(null)
@@ -75,18 +69,8 @@ export function ExchangeSync({cycle,onImported}:{cycle:P2PCycle;onImported:()=>P
   return <section className="border-y border-gray-700 py-5 space-y-4">
     <div className="flex justify-between items-center gap-3 flex-wrap">
       <h2 className="text-lg font-semibold text-white">Órdenes de {label}</h2>
-      {connected&&<button disabled={busy} className="text-sm text-gray-400" onClick={()=>run(async()=>{
-        await call('disconnect');setConnected(false);setOrders([]);setReview(null);setNotice('Conexión eliminada del tracker.')
-      })}>Desconectar</button>}
+      <Link href="/dashboard/settings" className="text-sm font-semibold text-green-300">{connected === false ? 'Conectar ' + label : 'Configurar API'}</Link>
     </div>
-    {connected===false&&<details className="rounded-xl bg-gray-800 p-4">
-      <summary className="cursor-pointer font-semibold text-green-300">Conectar {label}</summary>
-      <p className="my-3 text-sm text-gray-300">Crea una clave HMAC de solo lectura en {label}. La app verificará el historial P2P y guardará las credenciales cifradas en tu perfil.</p>
-      <form onSubmit={connect} autoComplete="off" className="grid sm:grid-cols-2 gap-4">
-        <label>API key<input className={field} name="apiKey" type="password" required autoComplete="off"/></label>
-        <label>API secret<input className={field} name="apiSecret" type="password" required autoComplete="new-password"/></label>
-        <button className="action justify-self-start" disabled={busy}>{busy?'Verificando…':'Verificar y conectar'}</button>
-      </form></details>}
     {connected===true&&<>
       <label className="flex items-center gap-3 text-sm">
         <input type="checkbox" disabled={busy} checked={cycle.auto_api} onChange={e=>{

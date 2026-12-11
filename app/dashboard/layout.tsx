@@ -27,6 +27,7 @@ const NAV = [
       </svg>
     ),
   },
+  { href: '/dashboard/settings', label: 'Configuración', icon: null },
 ]
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -66,7 +67,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       {/* Top bar */}
       <header className="account-bar">
-        <div className="bar-inner">
+        <div className="bar-inner flex-wrap">
           <Link href="/dashboard" aria-label={APP_NAME} className="flex gap-2.5 items-center shrink-0">
             <svg viewBox="0 0 44 32" width="38" height="32" fill="none" aria-hidden="true">
               <path d="M22 16C15 6 13 5 10 5C-1 5-1 27 10 27C17 27 26 5 34 5C45 5 45 27 34 27C30 27 27 23 22 16Z" stroke="#51e2b5" strokeWidth="4" strokeLinecap="round"/>
