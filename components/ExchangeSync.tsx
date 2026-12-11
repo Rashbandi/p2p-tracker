@@ -6,7 +6,7 @@ import type {P2PCycle} from '@/types'
 
 const localDay=()=>new Date(Date.now()-4*3600000).toISOString().slice(0,10)
 const format=(value:string)=>Number(value).toLocaleString('es-VE',{maximumFractionDigits:8})
-type Result={connected?:boolean;orders?:ExecutedOrder[];duplicates?:number;review?:number;error?:string}
+type Result={connected?:boolean;orders?:ExecutedOrder[];duplicates?:number;review?:number;imported?:number;alreadyRegistered?:boolean;reason?:string;error?:string}
 
 export function ExchangeSync({cycle,onImported}:{cycle:P2PCycle;onImported:()=>Promise<void>}) {
   const [connected,setConnected]=useState<boolean|null>(null)
@@ -19,8 +19,11 @@ export function ExchangeSync({cycle,onImported}:{cycle:P2PCycle;onImported:()=>P
   const exchange=cycle.exchange
   const label=exchange==='binance'?'Binance':'Bybit'
   async function call(action:string,data:object={}):Promise<Result>{
+    return post({action,exchange,...data})
+  }
+  async function post(payload:object):Promise<Result>{
     const response=await fetch('/api/p2p-sync',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({action,exchange,...data}),cache:'no-store'})
+      body:JSON.stringify(payload),cache:'no-store'})
     const result=await response.json()
     if(!response.ok)throw new Error(result.error||'El servicio no está disponible.')
     return result
@@ -50,7 +53,8 @@ export function ExchangeSync({cycle,onImported}:{cycle:P2PCycle;onImported:()=>P
       const to=from+(hour?3600000:86400000)-1
       const r=await call('history',{cycleId:cycle.id,from,to})
       setOrders(r.orders||[])
-      setNotice([r.orders?.length?'Selecciona una orden para revisar sus importes.':'Sin órdenes nuevas para este intervalo.',
+      if(r.imported)await onImported()
+      setNotice([r.imported?r.imported+' importadas por API.':'',r.reason,r.orders?.length?'Selecciona una orden para revisar sus importes.':'Sin órdenes nuevas para este intervalo.',
         r.duplicates?r.duplicates+' ya registradas.':'',r.review?r.review+' requieren revisión en el exchange por datos incompletos.':''].filter(Boolean).join(' '))
     })
   }
@@ -61,13 +65,10 @@ export function ExchangeSync({cycle,onImported}:{cycle:P2PCycle;onImported:()=>P
   },[connected,cycle.id])
   function book(o:ExecutedOrder){
     run(async()=>{
-      const {error}=await supabase.from('p2p_trades').insert({user_id:cycle.user_id,cycle_id:cycle.id,
-        exchange,fiat:cycle.fiat,type:o.side,price:o.price,usdt_amount:o.movement,fiat_amount:o.cash,
-        commission_usdt:o.fee,order_ref:o.id,pay_method:o.bank,traded_at:o.time,notes:'Importada mediante API P2P'})
-      if(error&&error.code!=='23505')throw new Error(error.message)
+      const result=await post({cycleId:cycle.id,orderId:o.id})
       setOrders(prev=>prev.filter(row=>row.id!==o.id));setReview(null)
       await onImported()
-      setNotice(error?'Esta orden ya estaba registrada.':'Orden incorporada. Saldos actualizados.')
+      setNotice(result.alreadyRegistered?'Esta orden ya estaba registrada.':'Orden incorporada. Saldos actualizados.')
     })
   }
   const field='w-full rounded-xl border border-gray-600 bg-gray-900 p-3 text-sm'
@@ -87,6 +88,17 @@ export function ExchangeSync({cycle,onImported}:{cycle:P2PCycle;onImported:()=>P
         <button className="action justify-self-start" disabled={busy}>{busy?'Verificando…':'Verificar y conectar'}</button>
       </form></details>}
     {connected===true&&<>
+      <label className="flex items-center gap-3 text-sm">
+        <input type="checkbox" disabled={busy} checked={cycle.auto_api} onChange={e=>{
+          const enabled=e.target.checked
+          run(async()=>{
+            const {error}=await supabase.from('p2p_cycles').update({auto_api:enabled}).eq('id',cycle.id).select('id').single()
+            if(error)throw new Error('No se pudo guardar la preferencia.')
+            await onImported()
+            setNotice(enabled?'Activado. Busca las órdenes para importar las que tengan un único ciclo elegible.':'Se pedirá confirmación al importar.')
+          })
+        }}/>Importar al consultar si solo hay un ciclo elegible
+      </label>
       <div className="flex flex-wrap items-end gap-3">
         <label>Día en Venezuela<input disabled={busy} className={field} type="date" value={date} max={localDay()} onChange={e=>{setDate(e.target.value);setOrders([]);setReview(null)}}/></label>
         <label>Horario<select disabled={busy} className={field} value={hour} onChange={e=>{setHour(e.target.value);setOrders([]);setReview(null)}}>
@@ -106,7 +118,7 @@ export function ExchangeSync({cycle,onImported}:{cycle:P2PCycle;onImported:()=>P
       <p>Precio {format(review.price)} · Total {format(review.cash)} {review.fiat}</p>
       <p>Cantidad {format(review.gross)} · Comisión {format(review.fee)} USDT</p>
       <p className="text-green-300">{review.side==='buy'?'Entrada neta':'Salida total'} · {format(review.movement)} USDT</p>
-      <p className="text-sm text-gray-400">Compara el movimiento con el comprobante. Si hubo cargos bancarios externos, usa el registro manual con el importe real.</p>
+      <p className="text-sm text-gray-400">Al confirmar, el servidor vuelve a consultar esta orden en el exchange.</p>
       <div className="flex gap-4"><button className="action" disabled={busy} onClick={()=>book(review)}>Confirmar orden</button>
         <button disabled={busy} onClick={()=>setReview(null)}>Cancelar</button></div>
     </div>}

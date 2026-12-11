@@ -54,6 +54,7 @@ export interface Asset {
 }
 
 export interface P2PCycle {
+  auto_api: boolean
   id: string
   user_id: string
   name: string
