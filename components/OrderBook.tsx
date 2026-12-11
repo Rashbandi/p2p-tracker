@@ -1,4 +1,5 @@
 'use client'
+import { ExchangeSync } from '@/components/ExchangeSync'
 import { amount } from '@/lib/amount'
 import { useEffect, useState, FormEvent } from 'react'
 import type { P2PCycle, P2PTrade } from '@/types'
@@ -13,6 +14,7 @@ export function OrderBook({cycle, onChange, onExit}: {
   onExit: () => void
 }) {
   const [orders,setOrders] = useState<Order[]>([])
+  const [version,reload]=useState(0)
   const [side,setSide] = useState<'buy'|'sell'>('buy')
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
@@ -37,7 +39,7 @@ export function OrderBook({cycle, onChange, onExit}: {
     }
     load()
     return ()=>{cancelled=true}
-  },[cycle.id])
+  },[cycle.id,version])
   async function save(e:FormEvent<HTMLFormElement>){
     e.preventDefault()
     const form=e.currentTarget
@@ -75,7 +77,13 @@ export function OrderBook({cycle, onChange, onExit}: {
       <div>Saldo USDT<p className="font-mono text-xl text-emerald-300">{coins(cycle.available_usdt)}</p></div>
       <div>Órdenes completadas<p className="font-mono text-xl text-white">{orders.length}</p></div>
     </div>
-    {open && <form onSubmit={save} className="space-y-4 border-y border-gray-700 py-4">
+    {open && <ExchangeSync cycle={cycle} onImported={async()=>{
+      const result=await supabase.from('p2p_cycles').select('*').eq('id',cycle.id).single()
+      reload(v=>v+1)
+      if(result.error)throw new Error('Orden guardada. Recarga para actualizar los saldos.')
+      onChange(result.data as P2PCycle)
+    }}/>}
+    {open && <details><summary className="cursor-pointer text-sm text-gray-300">Registrar una orden manualmente</summary><form onSubmit={save} className="space-y-4 border-y border-gray-700 py-4">
       <div className="flex gap-2">{(['buy','sell'] as const).map(s=><button key={s} aria-pressed={side===s} type="button" disabled={busy}
         onClick={()=>setSide(s)} className={'rounded-lg px-4 py-2 '+(side===s?'bg-emerald-400 text-black':'bg-gray-800')}>{s==='buy'?'Compra':'Venta'}</button>)}</div>
       <fieldset key={side} disabled={busy} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -89,7 +97,7 @@ export function OrderBook({cycle, onChange, onExit}: {
       </fieldset>
       <p className="text-sm text-gray-400">Usa los movimientos reales del banco y del exchange. La comisión es informativa. Registra en orden cronológico, con coma decimal. Verifica antes de guardar, las órdenes son definitivas.</p>
       <button disabled={busy||!ready} className="rounded-lg px-4 py-2 bg-green-500 text-black font-semibold disabled:opacity-50">{busy?'Guardando…':buy?'Guardar compra':'Guardar venta'}</button>
-    </form>}
+    </form></details>}
     {error && <p role="alert" className="text-rose-300 rounded-xl p-3 bg-rose-500/10">{error}</p>}
     <div className="overflow-x-auto max-w-full"><table className="w-full text-left text-sm whitespace-nowrap">
       <thead><tr>{['Orden','Fecha','Tipo','Precio','USDT','Comisión USDT',cycle.fiat,'Método'].map(k=><th className="pr-6 pb-3 text-gray-400" key={k}>{k}</th>)}</tr></thead>
